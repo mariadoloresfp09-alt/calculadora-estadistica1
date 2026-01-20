@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Varianza Poblacional y Muestral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .description {
+            color: #5d6d7e;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 15px;
+        }
+        
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px);
+        }
+        
+        .data-input-panel {
+            grid-column: 1;
+        }
+        
+        .results-panel {
+            grid-column: 2;
+        }
+        
+        @media (max-width: 900px) {
+            .data-input-panel, .results-panel {
+                grid-column: 1;
+            }
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: #3498db;
+        }
+        
+        .input-methods {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .input-method-btn {
+            padding: 10px 15px;
+            background-color: #ecf0f1;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .input-method-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .input-area {
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .data-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .data-preview h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .data-preview-content {
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 4px solid #3498db;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d5dbdb;
+        }
+        
+        .explanation {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .explanation h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .explanation p {
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+        
+        .highlight {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .error-message {
+            background-color: #fdeaea;
+            color: #c0392b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border-left: 4px solid #c0392b;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: #eafaf1;
+            color: #27ae60;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border-left: 4px solid #27ae60;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Calculadora de Varianza</h1>
+            <p class="description">
+                Calcula la varianza poblacional y muestral para conjuntos de datos con más de 30 valores. 
+                Ingresa tus datos separados por comas, espacios o saltos de línea.
+            </p>
+        </header>
+        
+        <div class="calculator-container">
+            <div class="panel data-input-panel">
+                <h2><i class="fas fa-edit"></i> Ingreso de Datos</h2>
+                
+                <div class="input-methods">
+                    <button class="input-method-btn active" id="manual-btn">Manual</button>
+                    <button class="input-method-btn" id="random-btn">Aleatorio</button>
+                </div>
+                
+                <div class="input-area">
+                    <textarea id="data-input" placeholder="Ejemplo: 15, 18, 22, 19, 25, 30, 27, 21, 24, 26, 29, 31, 28, 23, 20, 17, 16, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50"></textarea>
+                    
+                    <div class="data-preview">
+                        <h3>Vista previa de datos:</h3>
+                        <div class="data-preview-content" id="data-preview">
+                            Esperando datos...
+                        </div>
+                        <div class="stats">
+                            <div class="stat-box">
+                                <div class="stat-label">Cantidad de datos</div>
+                                <div class="stat-value" id="data-count">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Media</div>
+                                <div class="stat-value" id="data-mean">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="error-message" id="error-message"></div>
+                    <div class="success-message" id="success-message"></div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-primary" id="calculate-btn">
+                        <i class="fas fa-calculator"></i> Calcular Varianzas
+                    </button>
+                    <button class="btn btn-secondary" id="clear-btn">
+                        <i class="fas fa-trash-alt"></i> Limpiar Datos
+                    </button>
+                </div>
+            </div>
+            
+            <div class="panel results-panel">
+                <h2><i class="fas fa-chart-bar"></i> Resultados</h2>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Varianza Poblacional (σ²)</div>
+                        <div class="stat-value" id="population-variance">0</div>
+                        <div class="stat-label">Usa todos los datos como población</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-label">Varianza Muestral (s²)</div>
+                        <div class="stat-value" id="sample-variance">0</div>
+                        <div class="stat-label">Para análisis de muestras</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-label">Desviación Poblacional (σ)</div>
+                        <div class="stat-value" id="population-deviation">0</div>
+                        <div class="stat-label">Raíz cuadrada de σ²</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-label">Desviación Muestral (s)</div>
+                        <div class="stat-value" id="sample-deviation">0</div>
+                        <div class="stat-label">Raíz cuadrada de s²</div>
+                    </div>
+                </div>
+                
+                <div class="explanation">
+                    <h3><i class="fas fa-info-circle"></i> ¿Cuál es la diferencia?</h3>
+                    <p>
+                        <span class="highlight">Varianza poblacional (σ²):</span> Se calcula dividiendo la suma de las diferencias al cuadrado entre la media y cada dato entre el número total de elementos (N).
+                    </p>
+                    <div class="formula">
+                        σ² = Σ(xᵢ - μ)² / N
+                    </div>
+                    <p>
+                        <span class="highlight">Varianza muestral (s²):</span> Se calcula dividiendo entre (n-1) en lugar de n, lo que proporciona un estimador insesgado de la varianza poblacional.
+                    </p>
+                    <div class="formula">
+                        s² = Σ(xᵢ - x̄)² / (n-1)
+                    </div>
+                    <p>
+                        La varianza muestral usa (n-1) para corregir el sesgo que se produce al estimar la varianza poblacional a partir de una muestra.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Calculadora de varianza poblacional y muestral - Puedes ingresar más de 30 datos</p>
+            <p>© 2023 - Herramienta de análisis estadístico</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const dataInput = document.getElementById('data-input');
+            const dataPreview = document.getElementById('data-preview');
+            const dataCount = document.getElementById('data-count');
+            const dataMean = document.getElementById('data-mean');
+            const populationVariance = document.getElementById('population-variance');
+            const sampleVariance = document.getElementById('sample-variance');
+            const populationDeviation = document.getElementById('population-deviation');
+            const sampleDeviation = document.getElementById('sample-deviation');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const manualBtn = document.getElementById('manual-btn');
+            const randomBtn = document.getElementById('random-btn');
+            const errorMessage = document.getElementById('error-message');
+            const successMessage = document.getElementById('success-message');
+            
+            // Variables
+            let currentData = [];
+            
+            // Ejemplo inicial de datos
+            const exampleData = [15, 18, 22, 19, 25, 30, 27, 21, 24, 26, 29, 31, 28, 23, 20, 17, 16, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50];
+            dataInput.value = exampleData.join(', ');
+            updateDataPreview(exampleData);
+            
+            // Event Listeners
+            dataInput.addEventListener('input', function() {
+                const data = parseData(this.value);
+                updateDataPreview(data);
+            });
+            
+            calculateBtn.addEventListener('click', calculateVariances);
+            clearBtn.addEventListener('click', clearData);
+            
+            manualBtn.addEventListener('click', function() {
+                manualBtn.classList.add('active');
+                randomBtn.classList.remove('active');
+                dataInput.disabled = false;
+                dataInput.placeholder = "Ejemplo: 15, 18, 22, 19, 25, 30, 27, 21, 24, 26, 29, 31, 28, 23, 20, 17, 16, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50";
+            });
+            
+            randomBtn.addEventListener('click', function() {
+                randomBtn.classList.add('active');
+                manualBtn.classList.remove('active');
+                dataInput.disabled = true;
+                generateRandomData();
+            });
+            
+            // Funciones
+            function parseData(input) {
+                // Reemplazar comas, espacios y saltos de línea por un solo separador
+                const cleanedInput = input.replace(/[\n\r\t,;]+/g, ' ').replace(/\s+/g, ' ').trim();
+                
+                if (!cleanedInput) {
+                    return [];
+                }
+                
+                const parts = cleanedInput.split(' ');
+                const numbers = [];
+                
+                for (let part of parts) {
+                    // Convertir a número y verificar si es válido
+                    const num = parseFloat(part);
+                    if (!isNaN(num) && isFinite(num)) {
+                        numbers.push(num);
+                    }
+                }
+                
+                return numbers;
+            }
+            
+            function updateDataPreview(data) {
+                currentData = data;
+                
+                if (data.length === 0) {
+                    dataPreview.textContent = "Esperando datos...";
+                    dataCount.textContent = "0";
+                    dataMean.textContent = "0";
+                    return;
+                }
+                
+                // Mostrar solo los primeros 20 datos para no saturar la vista
+                let previewText = "";
+                if (data.length <= 20) {
+                    previewText = data.join(', ');
+                } else {
+                    previewText = data.slice(0, 20).join(', ') + ` ... (+${data.length - 20} más)`;
+                }
+                
+                dataPreview.textContent = previewText;
+                dataCount.textContent = data.length;
+                
+                // Calcular y mostrar la media
+                const mean = calculateMean(data);
+                dataMean.textContent = mean.toFixed(4);
+                
+                // Mostrar mensaje de éxito si hay más de 30 datos
+                if (data.length >= 30) {
+                    showSuccess(`¡Perfecto! Has ingresado ${data.length} datos. Puedes calcular las varianzas.`);
+                } else if (data.length > 0) {
+                    hideMessages();
+                }
+            }
+            
+            function calculateMean(data) {
+                if (data.length === 0) return 0;
+                
+                const sum = data.reduce((acc, val) => acc + val, 0);
+                return sum / data.length;
+            }
+            
+            function calculateVariances() {
+                if (currentData.length === 0) {
+                    showError("Por favor, ingresa al menos un dato para calcular.");
+                    return;
+                }
+                
+                if (currentData.length === 1) {
+                    showError("Se necesitan al menos 2 datos para calcular la varianza muestral.");
+                    return;
+                }
+                
+                hideMessages();
+                
+                // Calcular la media
+                const mean = calculateMean(currentData);
+                
+                // Calcular la suma de las diferencias al cuadrado
+                const sumSquaredDifferences = currentData.reduce((acc, val) => {
+                    return acc + Math.pow(val - mean, 2);
+                }, 0);
+                
+                // Varianza poblacional
+                const popVariance = sumSquaredDifferences / currentData.length;
+                
+                // Varianza muestral
+                const sampleVarianceValue = sumSquaredDifferences / (currentData.length - 1);
+                
+                // Mostrar resultados
+                populationVariance.textContent = popVariance.toFixed(6);
+                sampleVariance.textContent = sampleVarianceValue.toFixed(6);
+                populationDeviation.textContent = Math.sqrt(popVariance).toFixed(6);
+                sampleDeviation.textContent = Math.sqrt(sampleVarianceValue).toFixed(6);
+                
+                showSuccess(`Cálculos completados para ${currentData.length} datos.`);
+            }
+            
+            function clearData() {
+                dataInput.value = "";
+                currentData = [];
+                updateDataPreview([]);
+                
+                // Limpiar resultados
+                populationVariance.textContent = "0";
+                sampleVariance.textContent = "0";
+                populationDeviation.textContent = "0";
+                sampleDeviation.textContent = "0";
+                
+                hideMessages();
+                showSuccess("Datos limpiados. Puedes ingresar nuevos valores.");
+            }
+            
+            function generateRandomData() {
+                // Generar entre 35 y 50 datos aleatorios
+                const count = Math.floor(Math.random() * 16) + 35;
+                const min = 10;
+                const max = 100;
+                
+                const randomData = [];
+                for (let i = 0; i < count; i++) {
+                    randomData.push(parseFloat((Math.random() * (max - min) + min).toFixed(2)));
+                }
+                
+                updateDataPreview(randomData);
+                showSuccess(`Se generaron ${count} datos aleatorios. Haz clic en "Calcular Varianzas" para ver los resultados.`);
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = "block";
+                successMessage.style.display = "none";
+            }
+            
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = "block";
+                errorMessage.style.display = "none";
+            }
+            
+            function hideMessages() {
+                errorMessage.style.display = "none";
+                successMessage.style.display = "none";
+            }
+            
+            // Inicializar la vista previa con los datos de ejemplo
+            calculateVariances();
+        });
+    </script>
+</body>
+</html>
